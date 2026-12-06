@@ -1,4 +1,14 @@
-# McTextEffects
+<p align="center"> 
+    <img src="icon.png" alt="Описание" width="256">
+</p>
+
+<h1 align="center">McTextEffects</h1>
+
+
+<p align="center">
+  <a href="https://github.com/BeHuk-D/McTextEffects"><img alt="stars" src="https://shieldcn.dev/github/BeHuk-D/McTextEffects/stars.svg?color=00ac18&amp;labelColor=008508&amp;valueColor=ffffff&amp;labelTextColor=ffffff" /></a>
+  <a href="https://github.com/BeHuk-D/McTextEffects/commits"><img alt="last commit" src="https://shieldcn.dev/github/BeHuk-D/McTextEffects/last-commit.svg" /></a>
+</p>
 
 Редактор эффектов текста для Minecraft. Собирает эффект в браузере и скачивает готовый ресурспак для [Text Effects](https://github.com/TheSalts/Text_Effects).
 
