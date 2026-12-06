@@ -1,16 +1,46 @@
-# React + Vite
+# McTextEffects
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Редактор эффектов текста для Minecraft. Собирает эффект в браузере и скачивает готовый ресурспак для [Text Effects](https://github.com/TheSalts/Text_Effects).
 
-Currently, two official plugins are available:
+![Стандартный режим](docs/standard.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что умеет
 
-## React Compiler
+- Стандартный режим: девять готовых стилей и ползунки скорости, силы и разброса по буквам.
+- Расширенный режим: схема из узлов с подписанными входами и выходами и типами данных: число, вектор, цвет.
+- Добавление узлов кнопкой, из пресетов или правой кнопкой мыши по схеме.
+- Предпросмотр на WebGL2 в реальном времени, с тенью и паузой.
+- Экспорт полного ресурспака: `pack.mcmeta`, все версии Text Effects, `te_custom.glsl` и блок конфига.
+- Поддержка оверлеев 1.21.2, 1.21.6, 26.1, 26.2 и 26.3.
+- Обучение при первом запуске.
+- Проект сохраняется в localStorage.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+![Расширенный режим](docs/advanced.png)
 
-## Expanding the Oxlint configuration
+## Запуск
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+```
+
+Сборка: `npm run build`. Проверка кода: `npm run lint`.
+
+## Как пользоваться
+
+1. Выбери стиль или собери схему из узлов.
+2. Настрой цвет-триггер. Он не должен совпадать с цветами в `_config.glsl`; редактор предупредит о совпадении.
+3. Нажми «Скачать ресурспак».
+4. Положи zip в `.minecraft/resourcepacks` и включи пак.
+5. Проверь эффект командой `/title @a title {"text":"С Новым годом!","color":"#F8F8DC"}`.
+
+Если нужен другой Text Effects, замени встроенный пак своим zip в разделе «Ресурспак». Экспорт соберёт копию этого пака с твоим эффектом.
+
+## Ссылки
+
+- [Демо](https://behuk-d.github.io/McTextEffects/)
+- [Репозиторий](https://github.com/BeHuk-D/McTextEffects)
+
+## Лицензия
+
+Код McTextEffects распространяется по MIT. Встроенный ресурспак: Text Effects v1.1.9 by TheSalt_, тоже MIT. Его `LICENSE` и `README.md` лежат внутри архива и сохраняются при экспорте.

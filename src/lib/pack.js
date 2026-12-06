@@ -189,6 +189,19 @@ export function getJSZip() {
   return window.JSZip;
 }
 
+async function rebrandPackMeta(zip) {
+  const file = zip.file('pack.mcmeta');
+  if (!file) return;
+  try {
+    const meta = JSON.parse(await file.async('string'));
+    if (!meta || !meta.pack) return;
+    meta.pack.description = '§eMcTextEffects\n§7на Text Effects by TheSalt_';
+    zip.file('pack.mcmeta', JSON.stringify(meta, null, 2));
+  } catch {
+    return;
+  }
+}
+
 async function inspectBuffer(buffer, name, bundled) {
   const JSZip = getJSZip();
   const zip = await JSZip.loadAsync(buffer);
@@ -218,7 +231,7 @@ export function loadBundledPack() {
         if (!response.ok) throw new Error('Встроенный пак не найден.');
         return response.arrayBuffer();
       })
-      .then((buffer) => inspectBuffer(buffer, 'Text_Effects', true))
+      .then((buffer) => inspectBuffer(buffer, 'McTextEffects', true))
       .catch((error) => {
         bundledPromise = null;
         throw error;
@@ -246,6 +259,7 @@ export async function patchPack(pack, effect) {
   const include = buildInclude(effect.code, effect.paramDefs, effect.params);
   const dirs = new Set(utils.map((path) => path.slice(0, path.lastIndexOf('/') + 1)));
   for (const dir of dirs) zip.file(dir + 'te_custom.glsl', include);
+  if (pack.bundled) await rebrandPackMeta(zip);
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
 }
 

@@ -157,6 +157,7 @@ export default function AdvancedPanel({
             <NodeInspector
               node={selectedNode}
               edges={graph.edges}
+              types={generated.types}
               onChangeSetting={settingsProps.onChangeSetting}
               onChangeValue={settingsProps.onChangeValue}
               onDelete={onDeleteNode}

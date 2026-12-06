@@ -14,16 +14,10 @@ import {
   useReactFlow
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { GRAPH_PRESETS, NODE_CATEGORIES, NODE_DEFS, TYPE_COLORS, reaches } from '../lib/nodes.js';
+import { GRAPH_PRESETS, NODE_CATEGORIES, NODE_DEFS, TYPE_COLORS, reaches, typeLabel } from '../lib/nodes.js';
 
 const ROW_START = 76;
 const ROW_H = 30;
-
-function typeLabel(type) {
-  if (type === 'vec2') return 'вектор';
-  if (type === 'vec4') return 'цвет';
-  return 'число';
-}
 
 function NumberField({ value, onChange, step = 0.1 }) {
   return (
@@ -101,9 +95,6 @@ function EffectNode({ data, selected }) {
 
   return (
     <div className={'effect-node' + (selected ? ' is-selected' : '') + (node.type === 'output' ? ' is-output' : '')}>
-      {node.type !== 'output' && (
-        <Handle type="source" position={Position.Right} id="out" className="port port-out" />
-      )}
       <div className="effect-node__head">
         <div className="effect-node__title-row">
           <span className="effect-node__title">{def.title}</span>
@@ -135,6 +126,7 @@ function EffectNode({ data, selected }) {
                 position={Position.Left}
                 id={inp.n}
                 className="port"
+                title={'Вход «' + (inp.label || inp.n) + '», тип: ' + typeLabel(type)}
                 style={{
                   top: ROW_START + index * ROW_H,
                   background: TYPE_COLORS[type],
@@ -142,6 +134,7 @@ function EffectNode({ data, selected }) {
                 }}
               />
               <span className="node-row__label">{inp.label || inp.n}</span>
+              <span className={'node-kind node-kind--' + type}>{typeLabel(type)}</span>
               {linked ? (
                 <span className="node-row__linked">связь</span>
               ) : type === 'float' ? (
@@ -149,9 +142,7 @@ function EffectNode({ data, selected }) {
                   value={node.values[inp.n]}
                   onChange={(value) => data.onValue(node.id, inp.n, value)}
                 />
-              ) : (
-                <span className="node-row__type">{typeLabel(type)}</span>
-              )}
+              ) : null}
             </div>
           );
         })}
@@ -184,6 +175,25 @@ function EffectNode({ data, selected }) {
           );
         })}
       </div>
+      {node.type !== 'output' && (
+        <div className="node-out-row">
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="out"
+            className="port port-out"
+            title={'Выход, тип: ' + typeLabel(data.outType)}
+            style={{
+              background: TYPE_COLORS[data.outType] || TYPE_COLORS.float,
+              borderColor: TYPE_COLORS[data.outType] || TYPE_COLORS.float
+            }}
+          />
+          <span className="node-out-row__label">Выход</span>
+          <span className={'node-kind node-kind--' + (data.outType || 'unknown')}>
+            {typeLabel(data.outType)}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -234,7 +244,7 @@ function EdgeDelete({ labelX, labelY, onDelete }) {
 const nodeTypes = { effect: EffectNode };
 const edgeTypes = { effect: EffectEdge };
 
-function NodePalette({ onAdd, onClose }) {
+function NodePalette({ onAdd, onClose, style }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(NODE_CATEGORIES[0]);
   const items = useMemo(() => {
@@ -247,7 +257,7 @@ function NodePalette({ onAdd, onClose }) {
   }, [query, category]);
 
   return (
-    <div className="node-palette">
+    <div className="node-palette" style={style}>
       <div className="node-palette__head">
         <input
           className="search-input"
@@ -309,7 +319,7 @@ function GraphInner({
   const nodesInitialized = useNodesInitialized();
   const fittedFor = useRef(-1);
   const graphRef = useRef(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [palette, setPalette] = useState(null);
   const measuredReady = nodes.every((node) => node.measured && node.measured.width && node.measured.height);
 
   useEffect(() => {
@@ -318,7 +328,7 @@ function GraphInner({
       fitView({
         padding: '12%',
         duration: 260,
-        minZoom: window.innerWidth < 700 ? 0.62 : 0.2
+        minZoom: window.innerWidth < 700 ? 0.4 : 0.2
       });
       fittedFor.current = fitSignal;
     });
@@ -344,6 +354,7 @@ function GraphInner({
     deletable: node.type !== 'output',
     data: {
       node,
+      outType: types[node.id],
       connected: connectedByNode.get(node.id) || [],
       onDelete: onDeleteNode,
       onSetting: (id, key, value) => {
@@ -353,7 +364,7 @@ function GraphInner({
         onMoveNode(id, { valuesPatch: { [key]: value } });
       }
     }
-  })), [nodes, selectedId, connectedByNode, onDeleteNode, onMoveNode]);
+  })), [nodes, types, selectedId, connectedByNode, onDeleteNode, onMoveNode]);
 
   const rfEdges = useMemo(() => edges.map((edge) => {
     const id = edge.from.node + '-out-' + edge.to.node + '-' + edge.to.port;
@@ -407,6 +418,18 @@ function GraphInner({
     return Boolean(input.relax) && sourceType === 'float';
   }, [nodes, edges, types]);
 
+  const openPaletteAt = useCallback((event) => {
+    event.preventDefault();
+    const rect = graphRef.current ? graphRef.current.getBoundingClientRect() : null;
+    if (!rect) return;
+    const flow = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    const width = Math.min(390, rect.width - 16);
+    const height = Math.min(window.innerHeight * 0.66, 560, rect.height - 16);
+    const x = Math.max(8, Math.min(event.clientX - rect.left, rect.width - width - 8));
+    const y = Math.max(8, Math.min(event.clientY - rect.top, rect.height - height - 8));
+    setPalette({ x, y, flow });
+  }, [screenToFlowPosition]);
+
   const addFromPalette = useCallback((type) => {
     const rect = graphRef.current ? graphRef.current.getBoundingClientRect() : null;
     const center = rect
@@ -414,13 +437,16 @@ function GraphInner({
       : { x: 200, y: 200 };
     const width = 250;
     const height = 140;
+    const base = palette && palette.flow
+      ? { x: palette.flow.x, y: palette.flow.y }
+      : { x: center.x - width / 2, y: center.y - 70 };
     const offsets = [
       [0, 0], [300, 0], [-300, 0], [0, 210], [0, -210],
       [300, 210], [-300, 210], [600, 0], [-600, 0], [0, 420]
     ];
-    let point = { x: center.x - width / 2, y: center.y - 70 };
+    let point = base;
     for (const [dx, dy] of offsets) {
-      const candidate = { x: center.x - width / 2 + dx, y: center.y - 70 + dy };
+      const candidate = { x: base.x + dx, y: base.y + dy };
       const clash = nodes.some((node) => {
         const nodeWidth = (node.measured && node.measured.width) || 250;
         const nodeHeight = (node.measured && node.measured.height) || 120;
@@ -435,8 +461,8 @@ function GraphInner({
       }
     }
     onAddNode(type, point.x, point.y);
-    setPaletteOpen(false);
-  }, [nodes, onAddNode, screenToFlowPosition]);
+    setPalette(null);
+  }, [nodes, onAddNode, screenToFlowPosition, palette]);
 
   return (
     <div className="graph-shell" ref={graphRef}>
@@ -447,8 +473,15 @@ function GraphInner({
         edgeTypes={edgeTypes}
         onNodesChange={handleNodesChange}
         onEdgesChange={handleEdgesChange}
-        onNodeClick={(_, node) => onSelect(Number(node.id))}
-        onPaneClick={() => onSelect(null)}
+        onNodeClick={(_, node) => {
+          onSelect(Number(node.id));
+          setPalette(null);
+        }}
+        onPaneClick={() => {
+          onSelect(null);
+          setPalette(null);
+        }}
+        onPaneContextMenu={openPaletteAt}
         onConnect={onConnect}
         isValidConnection={isValidConnection}
         minZoom={0.25}
@@ -461,7 +494,11 @@ function GraphInner({
         <Controls showInteractive={false} position="bottom-right" />
       </ReactFlow>
       <div className="graph-toolbar">
-        <button type="button" className="button button--small" onClick={() => setPaletteOpen((open) => !open)}>
+        <button
+          type="button"
+          className="button button--small"
+          onClick={() => setPalette((current) => (current ? null : { fromToolbar: true }))}
+        >
           Добавить узел
         </button>
         <select
@@ -483,13 +520,20 @@ function GraphInner({
           onClick={() => fitView({
             padding: '12%',
             duration: 260,
-            minZoom: window.innerWidth < 700 ? 0.62 : 0.2
+            minZoom: window.innerWidth < 700 ? 0.4 : 0.2
           })}
         >
           Вписать
         </button>
       </div>
-      {paletteOpen && <NodePalette onAdd={addFromPalette} onClose={() => setPaletteOpen(false)} />}
+      <div className="graph-hint">ПКМ по схеме добавляет узел</div>
+      {palette && (
+        <NodePalette
+          onAdd={addFromPalette}
+          onClose={() => setPalette(null)}
+          style={palette.x != null ? { left: palette.x, top: palette.y } : undefined}
+        />
+      )}
     </div>
   );
 }

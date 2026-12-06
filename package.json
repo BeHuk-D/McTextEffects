@@ -1,7 +1,14 @@
 {
-  "name": "texteffectstudioreact",
+  "name": "mctexteffects",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "McTextEffects — редактор эффектов текста для Minecraft",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BeHuk-D/McTextEffects.git"
+  },
+  "homepage": "https://behuk-d.github.io/McTextEffects/",
   "type": "module",
   "scripts": {
     "dev": "vite",

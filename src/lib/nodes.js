@@ -2,6 +2,13 @@ export const TYPE_RANK = { float: 1, vec2: 2, vec4: 3 };
 export const TYPE_COLORS = { float: '#d8b06a', vec2: '#8fbfa0', vec4: '#c58bd8' };
 export const NODE_CATEGORIES = ['Движение', 'Цвет', 'Входы', 'Значения', 'Параметры', 'Математика', 'Векторы', 'Спец'];
 
+export function typeLabel(type) {
+  if (type === 'vec2') return 'вектор';
+  if (type === 'vec4') return 'цвет';
+  if (type === 'float') return 'число';
+  return 'тип не определён';
+}
+
 const RESERVED = new Set([
   'void', 'float', 'int', 'uint', 'bool', 'vec2', 'vec3', 'vec4', 'ivec2', 'ivec3', 'ivec4',
   'mat2', 'mat3', 'mat4', 'sampler2D', 'if', 'else', 'for', 'while', 'do', 'return', 'break',

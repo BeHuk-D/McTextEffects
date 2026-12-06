@@ -104,8 +104,8 @@ export default function SettingsPanel({
         <div className="pack-row">
           <span className={'pack-name' + (pack ? '' : ' is-empty')}>
             {pack
-              ? pack.bundled ? 'Встроенный Text_Effects' : pack.name
-              : baseLoading ? 'Загружаю встроенный Text_Effects' : 'Ресурспак не загружен'}
+              ? pack.bundled ? 'Встроенный пак McTextEffects' : pack.name
+              : baseLoading ? 'Загружаю встроенный пак' : 'Ресурспак не загружен'}
           </span>
           <button
             type="button"
@@ -119,11 +119,11 @@ export default function SettingsPanel({
         {packError && <p className="warn">{packError}</p>}
         <p className="note">
           {pack && pack.bundled
-            ? 'Экспорт соберёт полный ресурспак Text_Effects с твоим эффектом.'
+            ? 'Экспорт соберёт полный ресурспак с твоим эффектом.'
             : pack
               ? 'Экспорт соберёт копию этого пака с эффектом.'
               : baseLoading
-                ? 'Готовлю встроенный Text_Effects.'
+                ? 'Готовлю встроенный пак.'
                 : 'Встроенный пак не загрузился. Выбери свой zip.'}
         </p>
         <button

@@ -1,4 +1,4 @@
-import { NODE_DEFS, TYPE_COLORS } from '../lib/nodes.js';
+import { NODE_DEFS, TYPE_COLORS, typeLabel } from '../lib/nodes.js';
 
 function NumberInput({ value, step, min, max, onChange }) {
   return (
@@ -23,6 +23,7 @@ function NumberInput({ value, step, min, max, onChange }) {
 export default function NodeInspector({
   node,
   edges,
+  types,
   onChangeSetting,
   onChangeValue,
   onDelete,
@@ -43,6 +44,8 @@ export default function NodeInspector({
     edges.filter((edge) => edge.to.node === node.id).map((edge) => edge.to.port)
   );
   const settings = def.settings || [];
+  const outType = types ? types[node.id] : undefined;
+  const outgoing = edges.filter((edge) => edge.from.node === node.id).length;
 
   return (
     <div className="inspector">
@@ -181,6 +184,7 @@ export default function NodeInspector({
               <span className="field-label">
                 <i className="type-dot" style={{ background: TYPE_COLORS[type] }} />
                 {input.label || input.n}
+                <span className={'node-kind node-kind--' + type}>{typeLabel(type)}</span>
               </span>
               {isConnected ? (
                 <span className="field-static">подключено</span>
@@ -190,13 +194,27 @@ export default function NodeInspector({
                   onChange={(value) => onChangeValue(node.id, input.n, value)}
                 />
               ) : (
-                <span className="field-static">{type}</span>
+                <span className="field-static">связь</span>
               )}
             </div>
           );
         })}
         {!(def.inputs || []).length && <p className="inspector-note">У этого узла нет входов.</p>}
       </section>
+
+      {node.type !== 'output' && (
+        <section className="inspector__section">
+          <h3 className="section-title">Выход</h3>
+          <div className="inspector-field">
+            <span className="field-label">
+              <i className="type-dot" style={{ background: TYPE_COLORS[outType] || TYPE_COLORS.float }} />
+              Результат
+              <span className={'node-kind node-kind--' + (outType || 'unknown')}>{typeLabel(outType)}</span>
+            </span>
+            <span className="field-static">{outgoing ? 'подключён' : 'не подключён'}</span>
+          </div>
+        </section>
+      )}
 
       {node.type !== 'output' && (
         <button

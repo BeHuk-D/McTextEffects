@@ -3,6 +3,7 @@ import AdvancedPanel from './components/AdvancedPanel.jsx';
 import PreviewPane from './components/PreviewPane.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
 import StandardPanel from './components/StandardPanel.jsx';
+import Tutorial from './components/Tutorial.jsx';
 import {
   NODE_DEFS,
   defaultGraph,
@@ -26,6 +27,8 @@ import {
 
 const STORE_KEY = 'te-studio-v2';
 const OLD_STORE_KEY = 'te-lab-v1';
+const TUTORIAL_KEY = 'mctexteffects-tutorial-v1';
+const REPO_URL = 'https://github.com/BeHuk-D/McTextEffects';
 
 function loadInitial() {
   let saved = null;
@@ -87,6 +90,14 @@ export default function App() {
   const [baseLoading, setBaseLoading] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
   const [toast, setToast] = useState('');
+  const [tutorialOpen, setTutorialOpen] = useState(() => {
+    try {
+      return !localStorage.getItem(TUTORIAL_KEY);
+    } catch {
+      return true;
+    }
+  });
+  const [tutorialTrack, setTutorialTrack] = useState('welcome');
   const toastTimer = useRef(0);
 
   const showToast = (message, duration = 2800) => {
@@ -291,6 +302,26 @@ export default function App() {
     setStandard((current) => ({ ...current, ...standardPatch(styleId) }));
   };
 
+  const openTutorial = () => {
+    setTutorialTrack('welcome');
+    setTutorialOpen(true);
+  };
+
+  const closeTutorial = () => {
+    setTutorialOpen(false);
+    try {
+      localStorage.setItem(TUTORIAL_KEY, '1');
+    } catch {
+      return;
+    }
+  };
+
+  const startTutorialTrack = (track) => {
+    setMode(track === 'advanced' ? 'advanced' : 'standard');
+    if (track === 'advanced') setFitSignal((value) => value + 1);
+    setTutorialTrack(track);
+  };
+
   const changeTrigger = (value) => {
     if (/^#[0-9a-f]{6}$/i.test(value)) setTrigger(value.toLowerCase());
   };
@@ -345,7 +376,7 @@ export default function App() {
       const effect = effectPayload();
       const blob = await patchPack(activePack, effect);
       const name = activePack.bundled
-        ? 'Text_Effects_custom.zip'
+        ? 'McTextEffects_custom.zip'
         : activePack.name.replace(/\.zip$/i, '') + '_custom.zip';
       downloadBlob(blob, name);
       showToast('Ресурспак готов');
@@ -427,9 +458,19 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <span className="brand__name">Text Effects Studio</span>
-          <span className="brand__note">шейдеры текста для Minecraft</span>
+          <span className="brand__name">McTextEffects</span>
+          <a className="brand__source" href={REPO_URL} target="_blank" rel="noreferrer">
+            Открытый исходный код на GitHub ↗
+          </a>
         </div>
+        <button
+          type="button"
+          className="button button--small button--ghost header-tutorial"
+          aria-label="Обучение"
+          onClick={openTutorial}
+        >
+          Обучение
+        </button>
         <div className="mode-switch" role="group" aria-label="Режим редактора">
           <button
             type="button"
@@ -494,6 +535,13 @@ export default function App() {
           onToast={showToast}
         />
       )}
+
+      <Tutorial
+        open={tutorialOpen}
+        track={tutorialTrack}
+        onStartTrack={startTutorialTrack}
+        onClose={closeTutorial}
+      />
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
